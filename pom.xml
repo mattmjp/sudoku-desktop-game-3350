@@ -226,6 +226,18 @@
                             </goals>
                         </execution>
                         <execution>
+                            <phase>verify</phase>
+                            <goals>
+                                <goal>report-aggregate</goal>
+                            </goals>
+                            <configuration>
+                                <dataFileIncludes>
+                                    <dataFileInclude>**/jacoco.exec</dataFileInclude>
+                                </dataFileIncludes>
+                                <outputDirectory>${project.reporting.outputDirectory}/jacoco-aggregate</outputDirectory>
+                            </configuration>
+                        </execution>
+                        <execution>
                             <id>default-check</id>
                             <goals>
                                 <goal>check</goal>
@@ -253,6 +265,11 @@
                     <version>3.12.1</version>
                     <configuration>
                     </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>org.jooq</groupId>
+                    <artifactId>jooq-codegen-maven</artifactId>
+                    <version>3.19.9</version>
                 </plugin>
             </plugins>
         </pluginManagement>

@@ -87,6 +87,22 @@ public class SudokuBoardTest {
         assertFalse(sudokuBoard.isValidSudoku());
     }
 
+    @ParameterizedTest
+    @MethodSource("provideInitiallyCorrectBoards")
+    void testCheck_EndGame(int[][] initialBoard) { 
+        SudokuBoard emptySudokuBoard = new SudokuBoard(new BacktrackingSudokuSolver());
+        SudokuBoard filledSudokuBoard = new SudokuBoard(new BacktrackingSudokuSolver());
+
+        for (int y = 0; y < initialBoard.length; y++) {
+            for (int x = 0; x < initialBoard[y].length; x++) {
+                filledSudokuBoard.setField(x, y, initialBoard[y][x]);
+            }
+        }
+
+        assertFalse(emptySudokuBoard.checkEndGame());
+        assertTrue(filledSudokuBoard.checkEndGame());
+    }
+
     // Method to provide the test data (initial correct boards)
     private static int[][][] provideInitiallyCorrectBoards() {
         return new int[][][] {
@@ -258,4 +274,6 @@ public class SudokuBoardTest {
         assertFalse(sudokuBoard.equals(clonedBoard));
         assertNotEquals(sudokuBoard.hashCode(), clonedBoard.hashCode());
     }
+
+
 }

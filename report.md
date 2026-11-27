@@ -132,3 +132,124 @@ being tested in the Dao module, but is being tested in the JbdcDao module and th
 Overall I would say that this repository has good code coverage. 
 
 ### Test I Wrote
+I chose to write a unit test for the CheckEndGame function in the SudokuBoard class. I chose to test this function since it was one of the few 
+functions not being tested in the model module and it would end up testing checkBoardFilled and isValidSudoku as well. Refactoring was not required to 
+test this function and I was able to take advantage of helper functions that the original author created to make testing easier, this was the 
+provideInitiallyCorrectBoards function. The test lives in the model module in the test folder in the class SudokuBoardTest.java on lines 90-104 and 
+is shown below.
+```
+@ParameterizedTest
+@MethodSource("provideInitiallyCorrectBoards")
+void testCheck_EndGame(int[][] initialBoard) { 
+  SudokuBoard emptySudokuBoard = new SudokuBoard(new BacktrackingSudokuSolver());
+  SudokuBoard filledSudokuBoard = new SudokuBoard(new BacktrackingSudokuSolver());
+
+  for (int y = 0; y < initialBoard.length; y++) {
+      for (int x = 0; x < initialBoard[y].length; x++) {
+          filledSudokuBoard.setField(x, y, initialBoard[y][x]);
+      }
+  }
+
+  assertFalse(emptySudokuBoard.checkEndGame());
+  assertTrue(filledSudokuBoard.checkEndGame());
+}
+```
+
+## Maintenance Opportunity
+I found a design flaw in the application which is that after starting a game there is no way to go back to the main menu to 
+play again or start a new game in the middle of another one. This was annoying while testing and I can imagine would be
+annoying to more users than just me. \
+At first I thought it was odd that there was no back button and I thought that it might not be in a menu that was not 
+showing up since I am using 
+Wayland, not X11. To confirm whether this was the case I spun up a Windows VM and then ran the program on the windows VM and 
+there was no back button on windows either. I did some poking around in the resources folder in the view module and found a 
+file called primary.fxml that appears to have the code for a menu bar that adds a back button. I thought this was odd so I 
+deleted the file, recompiled, and the application ran just fine so I can only conclude that there was supposed to be a menu 
+bar that allowed the user to go back to the menu main once in a game, but this was scrapped for the two different .fxml 
+resource files that the application now uses which lack a menu bar or a button to go back to the main menu.
+
+### Implementation of Back To Main Menu
+This would be quite easy to implement. This would be quite easy to implement. I would add the button in the top corner 
+in the SudokuGame.fxml file found in the view module resources folder and give it an identifier. In the GameController.java 
+in the view module I would then add the functionality that if that back button is pressed it would ask for confirmation prompting 
+the user to go back and save their current game first. The user could then proceed to the main menu without saving upon which
+the application would clean up the game that was being played or the user could stay and not go back to the main menu. 
+The flow would look like: \
+hit back button -> prompt for confirmation \
+if -- yes --> discard old game -> back to main menu \
+else -- No --> continue the game \
+\
+This same going back to the main menu feature would also be used once a game is completed. There is currently no way to go 
+back to the main menu once a game is complete in the current state of the application. When a game has been completed the 
+app would prompt the user to go back giving no other options. The flow would be: \
+won game -> prompt user to go back to main menu -- Yes --> main menu \
+\
+The only files that would have to change are SudokuGame.fxml and GameController.fxml. There would be no need to introduce 
+any seam into the system as the system is already well segmented and in a state that is easy to maintain. There is also very 
+little to no architectural risk as we are just adding a button that in my opinion should've been there from the start and 
+adding the ability to go back to the main menu after a game is complete which reuses the code from the button added. 
+
+## Overall Maintainability Assessment
+
+This repository is not currently being maintained. We know this as the last commit was two years ago and the original repo 
+has been archived on github. However, the author left the application in an overall good condition for someone new to come 
+into the codebase and maintain the application and add onto the application. 
+
+### Technical Debt Observed
+
+#### Dead Code
+The file primary.fxml not being used in any way in the application. This file should be removed since it is currently dead code. 
+It is most likely dead code as the original author had an initial implementation idea, decided on a better way to build the UI 
+and didn't fully remove the old way of using the UI. 
+
+#### Duplicated Code
+In the file JdbcSudokuBoardDao.java in the JbdcDao module there are two almost identical close functions that do almost the 
+same thing, however one does error handling and one does not. This appears to be technical debt from a rushed implementation.
+
+#### Code Comments
+There is very little in the way of code comments. Occasionally there are like in the case of the JdbcDaoConnectionException.java 
+file in the JbdcDao module where there are nicely formatted javadocs, but most of the code is not commented. Most likely due 
+to lack of time in my estimation. 
+
+#### Inconsistent File Naming and Structure
+In the model module we have some files that are not interfaces in the interfaces folder and some interfaces that are not 
+in the interfaces folder. This is inconsistent and should be fixed to clear up any confusion. I would also name my interface 
+files with some indication that they are interface files.
+
+#### Undocumented/Inconsistent Error Handling
+There is an instance in MainMenuController in the loadSavedSudokuGameFromDB function where an error is handled like \
+```
+logger.error("Unexpected error occurred E23635", e);
+```
+What is E23635? I don't know, I can't find the documentation and it is not clear. In most other instance there is a clear 
+log message. 
+
+### SOLID Principles Respected
+#### Dependency Inversion
+Dependency Inversion is respected when the application uses the strategy pattern to select how the current game should be 
+saved and loaded.
+
+#### Interface Segregation Principle
+The Verify interface in the model module enforces one type of behaviour and each class that implements it properly implements 
+this one verify behaviour. 
+
+### SOLID Principles Violated
+#### Single Responsibility and Open Closed Principle
+Anytime the application is switch to a new game the same logic is used, but is used in different functions in the 
+MainMenuController. This means that if we want to adapt or change the way that we switch to a new game the code 
+would have to be changed in three different functions currently. And some of these functions also do multiple 
+different things like fetching data from a database and is doing too much.
+
+#### Open Closed Principle
+The classes SudokuBox, SudokuRow, and SudokuColumn all have the exact same functionality and all extend the same 
+SudokuBaseContainer class. This means that any chane to a row, box, or column most likely means that the change needs 
+to be made in all three places. I would say this is also a violation of the single responsibility principle as all 
+three classes do the exact same single responsibility which is not needed and confusing.
+
+#### Interface Segregation Principle
+The Dao interface enforces that objects must implement a close function, however, the FileSudokuBoardDao implements this 
+interface, but does nothing in the close method. This is a clear violation of the interface segregation principle. The other 
+file that implements this interface is the JdbcSudokuBoardDao and it implements the close method as well as its own 
+close method as I had mentioned above in the tech debt section. 
+
+### Conclusion

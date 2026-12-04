@@ -16,15 +16,19 @@ geometry:
 
 ## Getting the System Running
 This section will explain how I got the legacy [Sudoku Game](https://github.com/Oskarowski/sudoku-desktop-game/tree/master) running on 
-my system. 
+my system. \
+
+### Link to My Fork of the Project
+The link above is to the original Sudoku Game. Click [**HERE**](https://github.com/mattmjp/sudoku-desktop-game-3350) to go to my fork of the game for this 
+assignment.
 
 ### Dev Environment
 IDE: Neovim \
 Java Version: 21 \
-Maven Version: 3.9.6
+Maven Version: 3.9.6 \
 OS: Arch Linux \
 My dev environment is all terminal based. I use Neovim as my code editor, mise to manage all dev tools, 
-and tmux to manage my terminal. 
+and tmux as my multiplexer. 
 
 ### Steps to Get Running
 Upon following the README instructions and setting up my def environment upon running 
@@ -33,21 +37,20 @@ mvn install
 ```
 as instructed by the README I ran into the error in the screenshot below: \
 
-![Error 1](./Error1.png) \
+![Error 1](./imgs/Error1.png) \
 
 Upon reading the error messages I could see that the jooq dependency was causing the compilation issue. After 
 poking around in the pom.xml files throughout the project I found that the JdbcDao module was the only module 
 that uses jooq. After adjusting the pom.xml file for the JdbcDao module I ended up getting further in the compilation 
 process but still couldn't fully compile the project. The next error is shown below. \
 
-![Error 2](./Error2.png) \
+![Error 2](./imgs/Error2.png) \
 
 I did some more investigation and reading in the [maven documentation](https://maven.apache.org/pom.html#Plugins) and 
 the [jooq documentation](https://www.jooq.org/doc/latest/manual/code-generation/codegen-execution/codegen-maven/) and I discovered 
 that the source of my issues was that the JdbcDao module was not properly inheriting the jooq plugin 
-through maven's pluginManagement system. After adding jooq to the parent pom.xml the project properly compiled. 
-[Compilation]() \
-ADDDDDDDDDD
+through maven's pluginManagement system. After adding jooq to the parent pom.xml the project properly compiled. \
+![Compilation](./imgs/compilation.png) \
 
 ## Understanding the System
 This project is the classic Sudoku game played to pass time, build problem solving skills, and for many other reasons 
@@ -56,9 +59,8 @@ on three levels of difficulty, save and load games manually in their file system
 both the english and polish languages. The game is built with the JavaFX platform to build the GUI that the user interacts with. It 
 has a very simple UI to make the users interaction with the game as simple as possible. \
 \
-Below is a screenshot of the easy difficulty being changed to the Matt difficulty, its an easy difficulty.
-[Name in UI]()
-ADDDDDD
+Below is a screenshot of the easy difficulty being changed to the Matt difficulty, its an easy difficulty. \
+![Name in UI](./imgs/name_in_ui.png) \
 
 ## Architecture Exploration and Reflection
 The application appears to use an MVC architecture which is also stated in the README file. There are some clear separation of code in 
@@ -89,17 +91,18 @@ private void endGame() {
 ```
 
 Another spot where we can see separation of UI and logic is again, in the GameController. The GameController when called creates the new game 
-or one from a passed file and sets up all the UI and Sudoku Fields for the newly created Sudoku Board. The Sudoku Board then listens for any changes 
-to the UI elements and the GameController then appropriately updates the UI for those changes. \
-THE ABOVE NEEDS HELP
+or creates it from data passed to the controller. It then creates the SudokuBoard which does the logic for the game and creates all of the UI 
+elements for the game. Upon an elements state changing the controller then updates the UI appropriately. This shows a separation of UI and logic 
+in the GameController class.
 
 ### Coupling and Cohesion
 There is very high coupling between the SudokuBoard.java, SudokuBox.java, SudokuColumn.java, SudokuRow.java, 
 SudokuBaseContainer, and SudokuFiled.java. \
 We can look at the below diagram to see the dependencies. \
-ADDDDD \
+![Model Dependencies](./imgs/dependancies.png) \
+
 The SudokuBoard depends on the SudokuRows, SudokuColumn, and SudokuBox which all depend on SudokuFiled and SudokuBaseContainer which have a 
-dependency on the SudokuBoard. This is highly coupled code, but is cohesive. It makes sense the smaller parts of the SudokuBoard, rows, columns, box,
+dependency on the SudokuBoard. This is highly coupled code, but is very cohesive. It makes sense the smaller parts of the SudokuBoard, rows, columns, box,
 and baseContainers, depend on the board as a whole. This dependency chart is just a break down of the SudokBoard which is altogether highly cohesive and 
 makes sense that it has high coupling. \
 \
@@ -117,6 +120,11 @@ private void saveSudokuGame(SaveSudokuBoardStrategy strategy) {
   }
 }
 ```
+
+In general each module in this project is highly cohesive. There are modules for each type of database and or saving mechanism, a module for the 
+model objects, and a module for the view and controllers. Each module is cohesive and highly coupled with itself, as seen in the 
+model class. We can see that in the controller classes there is a de-coupling between saving and loading mechanisms, but a high coupling to the model 
+classes. This is appropriate since the view gives a visual representation of the model.
 
 ### Reflection
 The architecture of the application makes maintenance easy. The code is clearly divided up based on purpose through the code modules and the 
@@ -140,19 +148,84 @@ tested in this application.
 ### Running the Tests
 At first I could see that the tests were being run when I ran the tests and no tests were failing. Below is a screenshot of all the tests 
 passing with the debug and compiler output removed for readability. \
-ADDDDDD \
+
+```
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running helpers.UniqueCheckerTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s 
+        -- in helpers.UniqueCheckerTest
+[INFO] Running models.SudokuFieldTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s 
+        -- in models.SudokuFieldTest
+[INFO] Running models.SudokuBoardTest
+[INFO] Tests run: 27, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.182 s 
+        -- in models.SudokuBoardTest
+[INFO] Running models.SudokuBaseContainerTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s 
+        -- in models.SudokuBaseContainerTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running sudoku.dao.FileSudokuBoardDaoTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.130 s 
+        -- in sudoku.dao.FileSudokuBoardDaoTest
+[INFO] Running sudoku.dao.SudokuBoardDaoFactoryTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s 
+        -- in sudoku.dao.SudokuBoardDaoFactoryTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] -------------------------------------------------------
+[INFO]  T E S T S
+[INFO] -------------------------------------------------------
+[INFO] Running sudoku.jdbcdao.JdbcSudokuBoardDaoTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.749 s 
+        -- in sudoku.jdbcdao.JdbcSudokuBoardDaoTest
+[INFO] 
+[INFO] Results:
+[INFO] 
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] 
+[INFO] 
+[INFO] ------------------------------------------------------------------------
+[INFO] Reactor Summary for SudokuGameProject 2.0-SNAPSHOT:
+[INFO] 
+[INFO] SudokuGameProject .................................. SUCCESS [  0.001 s]
+[INFO] ModelProject ....................................... SUCCESS [  0.877 s]
+[INFO] DaoProject ......................................... SUCCESS [  0.446 s]
+[INFO] JdbcDaoProject ..................................... SUCCESS [  1.640 s]
+[INFO] ViewProject ........................................ SUCCESS [  0.014 s]
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.016 s
+[INFO] Finished at: 2026-11-26T15:54:58-05:00
+[INFO] ------------------------------------------------------------------------
+```
+
 \
 Upon referencing [this](https://www.baeldung.com/maven-jacoco-multi-module-project) website and [this](https://www.javathinking.com/blog/maven-multi-module-project-coverage-with-jacoco/) website I aggregated all of the code coverage reports together and the data gathered can be seen in the image to make viewing test coverage easier. \
-ADDDDDDDDD
+\
+![Code Coverage](./imgs/code_coverage.png) \
+
 Seeing the code coverage at first I was pleased to see that there was high code coverage of the model module. However, the Dao module and the 
 JdbcDao module had much lower coverage. Upon investigating the JbdcDao module I discovered that the code written by the original author was 
 well tested, but code called by the jooq library was not well tested as seen in the image below. I don't see this as being an issue since the 
 library inner workings should have already been well tested and can be left to its original authors. \
-ADDDDDD \
+\
+![JdbcDaoModule Code Coverage](./imgs/jdbcdao_code_coverage.png) \
 The Dao module was not as well tested and I discovered that this is due to the largest function in the Dao module, Names(), in FileSudokuBoardDao is not 
 being tested in the Dao module, but is being tested in the JbdcDao module and the coverage report does not catch this. \
-Overall I would say that this repository has good code coverage as seen in the image below: \
-ADDDDDD
+
 
 ### Test I Wrote
 I chose to write a unit test for the CheckEndGame function in the SudokuBoard class. I chose to test this function since it was one of the few 
@@ -200,6 +273,7 @@ in the view module I would then add the functionality that if that back button i
 the user to go back and save their current game first. The user could then proceed to the main menu without saving upon which
 the application would clean up the game that was being played or the user could stay and not go back to the main menu. 
 The flow would look like: \
+\
 hit back button -> prompt for confirmation \
 if -- yes --> discard old game -> back to main menu \
 else -- No --> continue current game \
@@ -207,6 +281,7 @@ else -- No --> continue current game \
 This same going back to the main menu feature would also be used once a game is completed. There is currently no way to go 
 back to the main menu once a game is complete in the current state of the application. When a game has been completed the 
 app would prompt the user to go back giving no other options. The flow would be: \
+\
 won game -> prompt user to go back to main menu \
 -- Yes --> main menu \
 -- No --> do nothing \
